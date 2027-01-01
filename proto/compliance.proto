@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package compliance.v1;
+
+option java_multiple_files = true;
+option java_package = "io.compliance.proto";
+option java_outer_classname = "ComplianceProto";
+
+service ComplianceFindingsService {
+  rpc GetFindingsByAuditId (GetFindingsRequest) returns (GetFindingsResponse);
+}
+
+message GetFindingsRequest {
+  string audit_id = 1;
+}
+
+message GetFindingsResponse {
+  string audit_id = 1;
+  string target_namespace = 2;
+  int32 compliance_score = 3;
+  int32 total_checks = 4;
+  int32 passed_checks = 5;
+  int32 failed_checks = 6;
+  string scanned_at_iso = 7;
+  repeated ComplianceFinding findings = 8;
+}
+
+message ComplianceFinding {
+  string finding_id = 1;
+  string rule_id = 2;
+  string workload_name = 3;
+  Severity severity = 4;
+  CheckStatus status = 5;
+  string message = 6;
+  string remediation_hint = 7;
+}
+
+enum Severity {
+  SEVERITY_UNSPECIFIED = 0;
+  SEVERITY_LOW = 1;
+  SEVERITY_MEDIUM = 2;
+  SEVERITY_HIGH = 3;
+  SEVERITY_CRITICAL = 4;
+}
+
+enum CheckStatus {
+  CHECK_STATUS_UNSPECIFIED = 0;
+  CHECK_STATUS_PASS = 1;
+  CHECK_STATUS_FAIL = 2;
+  CHECK_STATUS_ERROR = 3;
+}
