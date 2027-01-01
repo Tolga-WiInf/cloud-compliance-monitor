@@ -133,6 +133,8 @@ Fehlerantworten folgen standardisiert **RFC 9457 (`application/problem+json`)**.
 
 ## Verifizierte End-to-End- & Chaos-Tests
 
+Vollständig reproduzierbar über das Demo-Skript [scripts/demo-e2e.ps1](scripts/demo-e2e.ps1) (Vortrags- & Q&A-Leitfaden: [docs/presentation-guide.md](docs/presentation-guide.md)).
+
 Alle Kern- und Resilienzszenarien wurden live im `kind`-Cluster verifiziert:
 
 | Testszenario | Nachgewiesenes Ergebnis |
@@ -153,13 +155,16 @@ Alle Kern- und Resilienzszenarien wurden live im `kind`-Cluster verifiziert:
 cloud-compliance-monitor/
 ├── docs/
 │   ├── adr/                 # 5 Architecture Decision Records (ADR-0001 bis ADR-0005)
-│   └── architecture/        # Systemarchitektur, C4-Diagramme & SLOs
+│   ├── architecture/        # Systemarchitektur, C4-Diagramme & SLOs
+│   └── presentation-guide.md # 10-Minuten-Storyline, Demo-Checkliste & Q&A
 ├── iac/                     # Terraform IaC für Namespace target-zone & Test-Workloads
 ├── k8s/
 │   ├── base/                # Namespace, PostgreSQL (2x), Redis, RabbitMQ, Scanner-RBAC
 │   └── apps/                # Deployments & Services für compliance-scanner und audit-api
 ├── proto/
 │   └── compliance.proto     # Gemeinsamer Schema-first gRPC/Protobuf-Vertrag
+├── scripts/
+│   └── demo-e2e.ps1         # Reproduzierbares E2E- & Chaos-Demo-Skript
 └── services/
     ├── audit-api/           # Java 21 / Spring Boot 3 REST-Fassade & gRPC-Client
     └── compliance-scanner/  # Java 21 / Spring Boot 3 Worker, Rule Engine & gRPC-Server
