@@ -63,39 +63,37 @@ Der **Automated Cloud Compliance & Risk Monitor** ist eine cloud-native, ereigni
 
 ```mermaid
 flowchart TB
-    Auditor(["IT-Auditor / CI-Pipeline<br/>(Externer Akteur)"])
+    Auditor(["IT-Auditor / CI-Pipeline<br/>Externer Akteur"])
 
     subgraph Platform["Kubernetes Namespace: compliance-system"]
-        API["audit-api<br/>(Java 21 / Spring Boot 3)<br/>REST-Fassade, Idempotenz,<br/>Circuit Breaker und Fallback"]
-        Scanner["compliance-scanner<br/>(Java 21 / Spring Boot 3)<br/>Async Worker, Rule Engine,<br/>gRPC Read Server"]
-
-        AuditDB[("audit_db<br/>(PostgreSQL 16)<br/>Audit-Metadaten und Status")]
-        FindingsDB[("findings_db<br/>(PostgreSQL 16)<br/>Detail-Findings und Risiko-Scores")]
-        Redis[("Redis 7<br/>(In-Memory Store)<br/>Idempotency Keys und Stale Cache")]
-        Broker[["RabbitMQ<br/>(Message Broker)<br/>audit.requests, audit.results,<br/>audit.dlq"]]
+        API["audit-api<br/>Java 21 / Spring Boot 3<br/>REST-Fassade, Idempotenz, Circuit Breaker"]
+        AuditDB[("audit_db<br/>PostgreSQL 16<br/>Audit-Metadaten")]
+        Redis[("Redis 7<br/>In-Memory Store<br/>Idempotency und Stale Cache")]
+        Broker[["RabbitMQ<br/>Message Broker<br/>audit.requests / audit.results / audit.dlq"]]
+        Scanner["compliance-scanner<br/>Java 21 / Spring Boot 3<br/>Async Worker, Rule Engine, gRPC Server"]
+        FindingsDB[("findings_db<br/>PostgreSQL 16<br/>Detail-Findings und Scores")]
     end
 
-    K8sAPI["Kubernetes API Server<br/>(Control Plane / Read-Only RBAC)"]
-
-    subgraph TargetZone["Kubernetes Namespace: target-zone (via Terraform IaC)"]
-        TargetStd["Standard-Workloads<br/>(Compliant + Non-Compliant)"]
-        TargetFlaky["Flaky Target<br/>(Latenz- und Fehler-Simulation)"]
+    subgraph ControlPlane["Kubernetes Control Plane"]
+        K8sAPI["Kubernetes API Server<br/>RBAC Role: Read-Only auf target-zone"]
     end
 
-    Auditor -->|"HTTPS / REST JSON (Port 8080)<br/>POST /v1/audits (Idempotency-Key)<br/>GET /v1/audits/{id}"| API
+    subgraph TargetZone["Kubernetes Namespace: target-zone - via Terraform IaC"]
+        TargetStd["Standard-Workloads<br/>Compliant und Non-Compliant"]
+        TargetFlaky["Flaky Target<br/>Latenz- und Fehler-Simulation"]
+    end
 
-    API -->|"JDBC / TCP (Port 5432)<br/>Read/Write Audit-Status"| AuditDB
-    API -->|"RESP / TCP (Port 6379)<br/>Check Idempotency-Key und<br/>Read/Write Stale Findings Cache"| Redis
-    API -->|"AMQP 0-9-1 / TCP (Port 5672)<br/>Publish: AuditRequested"| Broker
-    Broker -->|"AMQP 0-9-1 / TCP (Port 5672)<br/>Consume: AuditCompleted"| API
+    Auditor -->|"HTTPS REST JSON - Port 8080<br/>POST /v1/audits, GET /v1/audits/id"| API
 
-    API -->|"gRPC / HTTP2 Protobuf (Port 9090)<br/>GetFindingsByAuditId<br/>(Timeout + Circuit Breaker)"| Scanner
+    API -->|"JDBC TCP - Port 5432<br/>Read/Write Audit-Status"| AuditDB
+    API -->|"RESP TCP - Port 6379<br/>Idempotency-Key und Stale Cache"| Redis
+    API <-->|"AMQP 0-9-1 - Port 5672<br/>Publish AuditRequested / Consume AuditCompleted"| Broker
+    API -->|"gRPC HTTP2 Protobuf - Port 9090<br/>GetFindingsByAuditId - Timeout und CB"| Scanner
 
-    Broker -->|"AMQP 0-9-1 / TCP (Port 5672)<br/>Consume: AuditRequested<br/>(Manual Ack, 3 Retries -> DLQ)"| Scanner
-    Scanner -->|"AMQP 0-9-1 / TCP (Port 5672)<br/>Publish: AuditCompleted"| Broker
-    Scanner -->|"JDBC / TCP (Port 5432)<br/>Write/Read Compliance Findings"| FindingsDB
+    Broker <-->|"AMQP 0-9-1 - Port 5672<br/>Consume AuditRequested 3 Retries bis DLQ<br/>Publish AuditCompleted"| Scanner
+    Scanner -->|"JDBC TCP - Port 5432<br/>Write/Read Compliance Findings"| FindingsDB
 
-    Scanner -->|"HTTPS / K8s REST API (Port 443)<br/>List Pods und Deployments (Read-Only)"| K8sAPI
-    Scanner -->|"HTTP / TCP (Port 8080)<br/>Health- und Header-Probe"| TargetStd
-    Scanner -->|"HTTP / TCP (Port 8080)<br/>Probe (Timeout + Backoff/Jitter + CB)"| TargetFlaky
+    Scanner -->|"HTTPS K8s REST API - Port 443<br/>List Pods und Deployments Read-Only"| K8sAPI
+    Scanner -->|"HTTP TCP - Port 8080<br/>Health- und Header-Probe"| TargetStd
+    Scanner -->|"HTTP TCP - Port 8080<br/>Probe mit Timeout, Backoff/Jitter und CB"| TargetFlaky
 ```
