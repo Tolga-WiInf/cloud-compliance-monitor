@@ -75,8 +75,11 @@ flowchart TB
         Broker[["RabbitMQ<br/>[Message Broker]<br/>audit.requests, audit.results,<br/>audit.dlq"]]
     end
 
+    subgraph ControlPlane["Kubernetes Control Plane (Cluster-Ebene)"]
+        K8sAPI["Kubernetes API Server<br/>[RBAC Role: Read-Only auf target-zone]"]
+    end
+
     subgraph TargetZone["Kubernetes Namespace: target-zone (via Terraform IaC)"]
-        K8sAPI["Kubernetes API Server<br/>[Read-Only ServiceAccount / RBAC]"]
         Targets["Test-Workloads<br/>[Compliant, Non-Compliant,<br/>Flaky Target]"]
     end
 
