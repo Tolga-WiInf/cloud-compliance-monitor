@@ -1,0 +1,38 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: compliance-scanner
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://findings-db:5432/findings_db}
+    username: ${SPRING_DATASOURCE_USERNAME:findings_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:findings_dev_password}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:rabbitmq}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    username: ${SPRING_RABBITMQ_USERNAME:compliance}
+    password: ${SPRING_RABBITMQ_PASSWORD:compliance_dev_pass}
+
+grpc:
+  server:
+    port: ${GRPC_SERVER_PORT:9090}
+
+scanner:
+  http-timeout-ms: ${SCANNER_HTTP_TIMEOUT_MS:2000}
+  max-retries: ${SCANNER_MAX_RETRIES:4}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: always
