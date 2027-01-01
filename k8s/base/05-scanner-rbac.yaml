@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: compliance-scanner-sa
+  namespace: compliance-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: target-zone-readonly
+  namespace: target-zone
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "services"]
+    verbs: ["get", "list"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: compliance-scanner-readonly-binding
+  namespace: target-zone
+subjects:
+  - kind: ServiceAccount
+    name: compliance-scanner-sa
+    namespace: compliance-system
+roleRef:
+  kind: Role
+  name: target-zone-readonly
+  apiGroup: rbac.authorization.k8s.io
