@@ -1,0 +1,48 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: audit-api
+  mvc:
+    problemdetails:
+      enabled: true
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://audit-db:5432/audit_db}
+    username: ${SPRING_DATASOURCE_USERNAME:audit_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:audit_dev_password}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:redis}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+      timeout: 2s
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:rabbitmq}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    username: ${SPRING_RABBITMQ_USERNAME:compliance}
+    password: ${SPRING_RABBITMQ_PASSWORD:compliance_dev_pass}
+
+grpc:
+  scanner:
+    host: ${GRPC_SCANNER_HOST:compliance-scanner}
+    port: ${GRPC_SCANNER_PORT:9090}
+    timeout-ms: ${GRPC_SCANNER_TIMEOUT_MS:2500}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: always
