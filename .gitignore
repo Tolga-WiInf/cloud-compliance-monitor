@@ -1,0 +1,21 @@
+﻿# Java / Maven
+target/
+*.jar
+*.war
+*.class
+
+# Terraform / IaC (keine lokalen States oder Secrets committen!)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+crash.log
+
+# IDEs & OS
+.idea/
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
